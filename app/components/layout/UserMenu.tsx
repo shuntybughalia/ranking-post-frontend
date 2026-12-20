@@ -110,12 +110,9 @@ export default function UserMenu({ user, loading, onLogout }: UserMenuProps) {
             </>
           ) : (
             <>
-              <p className="px-4 pb-2 pt-1 text-xs text-muted">Write, publish and track your posts.</p>
+              <p className="px-4 pb-2 pt-1 text-xs text-muted">Sign in to manage your drafts.</p>
               <Link role="menuitem" href="/login" onClick={close} className={itemClass}>
                 <MenuIcon path={ICONS.signIn} /> Sign in
-              </Link>
-              <Link role="menuitem" href="/register" onClick={close} className={itemClass}>
-                <MenuIcon path={ICONS.signUp} /> Sign up
               </Link>
             </>
           )}

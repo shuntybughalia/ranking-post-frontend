@@ -43,6 +43,7 @@ export interface Article {
   readTime: string;
   author: string;
   authorId: string;
+  authorBio?: string;
   date: string;
   image: string;
   featured?: boolean;
@@ -214,6 +215,7 @@ export interface CreatePostInput {
   faqs?: FaqItem[];
   author: string;
   authorId: string;
+  authorBio?: string;
   status: PostStatus;
   publishedAt?: string | null;
   featured?: boolean;
@@ -230,6 +232,7 @@ export interface UpdatePostInput {
   metaTitle?: string;
   metaDescription?: string;
   faqs?: FaqItem[];
+  authorBio?: string;
   status?: PostStatus;
   publishedAt?: string | null;
   featured?: boolean;

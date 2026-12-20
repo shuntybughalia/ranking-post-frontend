@@ -9,7 +9,11 @@ import { withApiErrors } from "@/lib/api-handler";
 
 async function handleGET() {
   const articles = await getAllArticles();
-  return NextResponse.json({ articles });
+  return NextResponse.json({
+    articles: articles.map((article) =>
+      article.status === "published" ? article : { ...article, authorBio: undefined },
+    ),
+  });
 }
 
 async function handlePOST(request: Request) {
@@ -21,7 +25,7 @@ async function handlePOST(request: Request) {
 
   try {
     const body = await request.json();
-    const { title, excerpt, content, category, categoryId, image, featured, faqs } =
+    const { title, excerpt, content, category, categoryId, image, featured, faqs, authorBio } =
       body;
 
     if (!title?.trim() || !excerpt?.trim() || !content?.trim()) {
@@ -58,6 +62,7 @@ async function handlePOST(request: Request) {
       faqs: parseFaqsInput(faqs),
       author: session.name,
       authorId: session.id,
+      authorBio,
       status: "published",
       publishedAt: new Date().toISOString(),
       featured: Boolean(featured),

@@ -2,7 +2,7 @@ import HomeArticles from "@/app/components/home/HomeArticles";
 import PublishCTA from "@/app/components/home/PublishCTA";
 import TopicsSection from "@/app/components/home/TopicsSection";
 import HowToPost from "@/app/components/home/HowToPost";
-import RecentPostsCarousel from "@/app/components/home/RecentPostsCarousel";
+import HomeHero from "@/app/components/home/HomeHero";
 import NewsletterCTA from "@/app/components/home/NewsletterCTA";
 import FaqAccordion from "@/app/components/blog/FaqAccordion";
 import HomeReviews from "@/app/components/home/HomeReviews";
@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 import { getArticleListItems } from "@/lib/articles";
 import { firstParam, type SearchParams } from "@/lib/search-params";
 import { pageMetadata } from "@/lib/seo";
-import { getSiteUrl } from "@/lib/site-url";
+import { CONTACT_EMAIL, getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = pageMetadata({
   title: "Guest Posting & SEO Services to Grow Traffic | RANKINGPOST",
@@ -30,7 +30,7 @@ const siteJsonLd = {
       name: "RANKINGPOST",
       url: getSiteUrl(),
       logo: `${getSiteUrl()}/logo.png`,
-      email: "monietcriss@gmail.com",
+      email: CONTACT_EMAIL,
     },
     {
       "@type": "WebSite",
@@ -65,19 +65,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
   const page = requestedPage >= 1 ? requestedPage : 1;
 
   return (
-    <>
-      {/* Keeps a page-level heading for SEO now that the hero banner is gone. */}
-      <h1 className="sr-only">Grow Your Traffic with Proven SEO Strategies</h1>
+    <main className="bg-[#f7f9fd]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd) }}
       />
-      <RecentPostsCarousel articles={articles.slice(0, 5)} />
-      <HomeArticles articles={articles} page={page} />
+      <HomeHero articles={articles} />
       <PublishCTA articles={articles} />
+      <HomeArticles articles={articles} page={page} />
       <TopicsSection articles={articles} />
       <HowToPost />
       <div className="mx-auto w-full max-w-6xl px-6">
+        <HomeReviews curatedReviews={guestPostingReviews} />
         <FaqAccordion
           faqs={guestPostingFaqs}
           title="Why RANKINGPOST Is the Best Place for Guest Posting"
@@ -86,11 +85,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<Sea
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         />
-        <HomeReviews curatedReviews={guestPostingReviews} />
       </div>
       <div className="mx-auto w-full max-w-6xl px-6 pb-10">
         <NewsletterCTA />
       </div>
-    </>
+    </main>
   );
 }

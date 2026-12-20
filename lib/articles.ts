@@ -16,7 +16,7 @@ import {
   compactArticleImage,
   persistArticleImage,
 } from "./image-storage";
-import { isValidSlug, slugify } from "./post-validation";
+import { isValidSlug, requiresAuthorBio, slugify, validateAuthorBio } from "./post-validation";
 import { INTERNAL_LINK_REQUIRED, hasInternalLink } from "./internal-links";
 import { EXTRA_POST_PRICE } from "./post-pricing";
 import { sanitizeHtml } from "./sanitize";
@@ -124,6 +124,7 @@ function normalizeArticle(raw: LegacyArticle): Article {
     readTime: raw.readTime,
     author: raw.author,
     authorId: raw.authorId ?? "",
+    authorBio: typeof raw.authorBio === "string" ? raw.authorBio.trim() || undefined : undefined,
     date: raw.date,
     image: resolveFeaturedImage(raw),
     featured: raw.featured ?? false,
@@ -587,11 +588,22 @@ async function applyMonthlyLimit(article: Article, articles: Article[]) {
   if (previous || !free) article.manualPayment = {};
 }
 
-export function createArticle(input: CreatePostInput, enforceMonthlyLimit = false): Promise<Article> {
-  return withArticleWriteLock(() => createArticleUnlocked(input, enforceMonthlyLimit));
+interface ArticleWriteOptions {
+  enforceMonthlyLimit?: boolean;
+  authorSubmission?: boolean;
 }
 
-async function createArticleUnlocked(input: CreatePostInput, enforceMonthlyLimit: boolean): Promise<Article> {
+export function createArticle(input: CreatePostInput, options: ArticleWriteOptions = {}): Promise<Article> {
+  return withArticleWriteLock(() => createArticleUnlocked(input, options));
+}
+
+async function createArticleUnlocked(
+  input: CreatePostInput,
+  { authorSubmission, enforceMonthlyLimit }: ArticleWriteOptions,
+): Promise<Article> {
+  const bioError = validateAuthorBio(input.authorBio, authorSubmission && requiresAuthorBio(input.status));
+  if (bioError) throw new Error(bioError);
+
   invalidateArticlesMemoryCache();
   const articles = await fetchArticlesRaw();
   const sanitizedContent = sanitizeHtml(input.content.trim());
@@ -617,6 +629,7 @@ async function createArticleUnlocked(input: CreatePostInput, enforceMonthlyLimit
     readTime: estimateReadTime(paragraphs),
     author: input.author.trim(),
     authorId: input.authorId,
+    authorBio: input.authorBio?.trim() || undefined,
     date: publishedAt ? formatDate(new Date(publishedAt)) : formatDate(now),
     image: await persistArticleImage(input.image.trim() || DEFAULT_IMAGE),
     featured: input.featured ?? false,
@@ -651,14 +664,14 @@ async function createArticleUnlocked(input: CreatePostInput, enforceMonthlyLimit
   return article;
 }
 
-export function updateArticle(id: string, input: UpdatePostInput, enforceMonthlyLimit = false): Promise<Article | null> {
-  return withArticleWriteLock(() => updateArticleUnlocked(id, input, enforceMonthlyLimit));
+export function updateArticle(id: string, input: UpdatePostInput, options: ArticleWriteOptions = {}): Promise<Article | null> {
+  return withArticleWriteLock(() => updateArticleUnlocked(id, input, options));
 }
 
 async function updateArticleUnlocked(
   id: string,
   input: UpdatePostInput,
-  enforceMonthlyLimit = false,
+  { authorSubmission, enforceMonthlyLimit }: ArticleWriteOptions = {},
   paymentConfirmedBy?: string,
 ): Promise<Article | null> {
   invalidateArticlesMemoryCache();
@@ -668,6 +681,12 @@ async function updateArticleUnlocked(
   if (index === -1) return null;
 
   const existing = { ...articles[index] };
+  const bio = input.authorBio === undefined ? existing.authorBio : input.authorBio;
+  const bioRequired = authorSubmission &&
+    (input.status !== undefined || input.authorBio !== undefined) &&
+    requiresAuthorBio(input.status ?? existing.status, existing);
+  const bioError = validateAuthorBio(bio, bioRequired);
+  if (bioError) throw new Error(bioError);
 
   if (input.status === "published" && existing.manualPayment && !existing.manualPayment.confirmedAt) {
     if (paymentConfirmedBy) {
@@ -709,6 +728,10 @@ async function updateArticleUnlocked(
 
   if (input.excerpt !== undefined) {
     existing.excerpt = input.excerpt.trim();
+  }
+
+  if (input.authorBio !== undefined) {
+    existing.authorBio = input.authorBio.trim() || undefined;
   }
 
   if (input.content !== undefined) {
@@ -815,7 +838,7 @@ export async function approveArticle(id: string, paymentConfirmedBy?: string): P
     status: "published",
     publishedAt: new Date().toISOString(),
     rejectionReason: "",
-  }, false, paymentConfirmedBy));
+  }, {}, paymentConfirmedBy));
 }
 
 export async function rejectArticle(

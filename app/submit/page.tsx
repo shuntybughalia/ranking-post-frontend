@@ -44,7 +44,7 @@ export default async function SubmitPostPage() {
       <section id="post-form" aria-labelledby="post-form-heading" className="scroll-mt-24 py-10">
         <h2 id="post-form-heading" className="text-2xl font-bold text-navy">Submit your post</h2>
         <aside className="mb-6 mt-3 rounded-xl border border-gold/25 bg-cream px-4 py-3 text-sm leading-relaxed text-ink">
-          <strong>1 free post per calendar month</strong> (US Eastern Time). Extra posts cost <strong>{EXTRA_POST_PRICE} each</strong> and go live after the super admin confirms payment.
+          Save your draft, then <a href="/contact-us" className="font-semibold underline">contact the admin</a> to arrange publishing.
         </aside>
         <PostForm mode="create" authorName={session.name} />
       </section>

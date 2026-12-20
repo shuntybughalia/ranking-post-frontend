@@ -1,49 +1,25 @@
 import Image from "next/image";
 import Link from "next/link";
+import brandMark from "@/public/logo.png";
 
-/** Each letter is its own span so hovering can send a wave through the name. */
-function Letters({ text, offset = 0 }: { text: string; offset?: number }) {
-  return text.split("").map((letter, index) => (
-    <span
-      key={index}
-      className="brand-letter"
-      style={{ "--i": index + offset } as React.CSSProperties}
-    >
-      {letter}
-    </span>
-  ));
-}
-
-/** Logo mark + RANKINGPOST wordmark, shared by the header and footer. */
 export default function BrandLogo({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/"
       aria-label="RANKINGPOST home"
-      className={`group inline-flex shrink-0 items-center gap-2 text-[19px] font-extrabold leading-none tracking-tight min-[420px]:gap-2.5 min-[420px]:text-[24px] ${className}`}
+      className={`inline-flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand min-[420px]:gap-2.5 ${className}`}
     >
-      {/* Slightly smaller on narrow phones so the header icons fit beside it. */}
-      <span className="brand-logo-mark relative block h-8 w-8 shrink-0 min-[420px]:h-10 min-[420px]:w-10">
-        <Image src="/logo.png" alt="" width={40} height={40} className="h-full w-full" preload />
-        {/* Traces the logo's growth arrow so a light can run up it (coordinates match the 512px artwork). */}
-        <svg viewBox="0 0 512 512" aria-hidden="true" className="brand-arrow absolute inset-0 h-full w-full">
-          <path
-            className="brand-arrow-trail"
-            d="M112 322 Q 238 292 300 194"
-            pathLength={100}
-            fill="none"
-            strokeLinecap="round"
-          />
-          <path className="brand-arrow-head" d="M327 172 L282 186 L310 214 Z" />
-        </svg>
-      </span>
-      <span className="brand-logo-word" aria-hidden="true">
-        <span className="brand-logo-ranking text-ink">
-          <Letters text="RANKING" />
-        </span>
-        <span className="brand-logo-post text-gold-dark">
-          <Letters text="POST" offset={7} />
-        </span>
+      <Image
+        src={brandMark}
+        alt=""
+        width={40}
+        height={40}
+        preload
+        className="size-8 shrink-0 rounded-[26%] shadow-md shadow-indigo-600/25 min-[420px]:size-10"
+      />
+      <span aria-hidden="true" className="flex flex-col gap-1">
+        <span className="text-[15px] font-bold leading-none tracking-tight text-ink min-[420px]:text-xl">RANKINGPOST</span>
+        <span className="text-[8px] font-semibold leading-none tracking-[0.14em] text-brand-strong uppercase min-[420px]:text-[10px]">Guest Post &amp; SEO</span>
       </span>
     </Link>
   );

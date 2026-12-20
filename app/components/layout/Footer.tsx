@@ -1,18 +1,19 @@
 import Link from "next/link";
 import BrandLogo from "@/app/components/layout/BrandLogo";
+import CopyrightYear from "@/app/components/layout/CopyrightYear";
 import { siteContainer } from "@/app/components/layout/siteContainer";
+import { CONTACT_EMAIL } from "@/lib/site-url";
 
 const footerColumns = [
   [
     { label: "Home", href: "/" },
     { label: "Blog", href: "/blog" },
     { label: "Services", href: "/services" },
-    { label: "Submit Post", href: "/submit" },
+    { label: "Publish an Article", href: "/contact-us" },
   ],
   [
     { label: "My Posts", href: "/my-posts" },
     { label: "Sign In", href: "/login" },
-    { label: "Register", href: "/register" },
   ],
   [
     { label: "About Us", href: "/about-us" },
@@ -24,23 +25,23 @@ const footerColumns = [
 
 export default function Footer() {
   return (
-    <footer className="border-t-[2.4px] border-gold bg-[#f6f6f6] text-[14px] leading-[21px] text-[#565656]">
+    <footer className="border-t border-brand/35 bg-cream text-[14px] leading-[21px] text-slate-600">
       <div className="py-[60px]">
         <div className={siteContainer}>
           <div className="-mx-3 flex flex-wrap">
             <div className="mb-6 w-full px-3 md:mb-0 md:w-1/4">
               <BrandLogo />
-              <p className="mt-3 text-[14px] leading-[25.2px] text-[#2a2a2b]">
+              <p className="mt-3 text-[14px] leading-[25.2px] text-slate-700">
                 Expert SEO insights, guest posting guides, and digital marketing
                 strategies to grow your traffic.
               </p>
               <div className="mt-3">
                 <strong>
                   <a
-                    href="mailto:monietcriss@gmail.com"
-                    className="text-[14px] font-bold text-[#34495e] transition-colors hover:text-gold-dark"
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-[14px] font-bold text-slate-700 transition-colors hover:text-brand-strong"
                   >
-                    monietcriss@gmail.com
+                    {CONTACT_EMAIL}
                   </a>
                 </strong>
               </div>
@@ -53,7 +54,7 @@ export default function Footer() {
                     <li key={link.href} className="mb-[10px]">
                       <Link
                         href={link.href}
-                        className="text-[14px] text-[#565656] transition-colors hover:text-gold-dark"
+                        className="text-[14px] text-slate-600 transition-colors hover:text-brand-strong"
                       >
                         {link.label}
                       </Link>
@@ -66,10 +67,10 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="bg-ink py-[10px] text-[#d9d2c2]">
+      <div className="bg-navy py-[10px] text-slate-200">
         <div className={siteContainer}>
           <p className="mb-0 text-center">
-            © {new Date().getFullYear()} RANKINGPOST.com
+            © <CopyrightYear /> RANKINGPOST.com
           </p>
         </div>
       </div>

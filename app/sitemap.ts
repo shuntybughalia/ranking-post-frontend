@@ -1,78 +1,48 @@
 import type { MetadataRoute } from "next";
 import { getArticlesForListing } from "@/lib/articles";
-import { getSiteUrl } from "@/lib/site-url";
+import { ARCHIVE_PAGE_SIZE, archiveHref } from "@/lib/blog-archive";
+import { getPostUrl, getSiteUrl } from "@/lib/site-url";
 
-/** Generated at request time so the build does not require MongoDB. */
 export const dynamic = "force-dynamic";
-
-async function getPublishedArticlesForSitemap() {
-  if (process.env.NEXT_PHASE === "phase-production-build") {
-    return [];
-  }
-
-  try {
-    return await getArticlesForListing();
-  } catch (error) {
-    console.warn(
-      "Sitemap: skipping blog posts (articles unavailable):",
-      error instanceof Error ? error.message : error,
-    );
-    return [];
-  }
-}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = getSiteUrl();
-  const articles = await getPublishedArticlesForSitemap();
-  // The home page lists recent posts, so use the latest post update as its last modified date.
-  const latestPostUpdate = articles.reduce<string | undefined>(
-    (latest, article) =>
-      !latest || new Date(article.updatedAt) > new Date(latest) ? article.updatedAt : latest,
-    undefined,
-  );
+  // Let a storage failure return an error instead of advertising a partial sitemap.
+  const articles = await getArticlesForListing();
+  const posts = new Map<string, Date | undefined>();
+  const now = Date.now();
+  let latest: Date | undefined;
 
-  // Only public, indexable routes that exist under app/. Auth-gated pages
-  // (login, register, submit, my-posts, orders, admin) are left out.
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: `${base}/`,
-      lastModified: latestPostUpdate,
-      priority: 1.0,
-      changeFrequency: "daily",
-    },
-    {
-      url: `${base}/services`,
-      priority: 0.9,
-      changeFrequency: "monthly",
-    },
-    {
-      url: `${base}/about-us`,
-      priority: 0.7,
-      changeFrequency: "monthly",
-    },
-    {
-      url: `${base}/contact-us`,
-      priority: 0.7,
-      changeFrequency: "monthly",
-    },
-    {
-      url: `${base}/market`,
-      priority: 0.8,
-      changeFrequency: "weekly",
-    },
-    {
-      url: `${base}/stats`,
-      priority: 0.5,
-      changeFrequency: "weekly",
-    },
+  for (const { slug, updatedAt } of articles) {
+    // Allow legacy hyphenated slugs, but never paths, queries or XML markup.
+    if (!slug || !/^[a-z0-9-]+$/i.test(slug)) continue;
+    const url = getPostUrl(slug);
+    const date = new Date(updatedAt);
+    const previous = posts.get(url);
+    if (updatedAt && date.getTime() <= now && (!previous || date > previous)) {
+      posts.set(url, date);
+      if (!latest || date > latest) latest = date;
+    } else if (!posts.has(url)) {
+      posts.set(url, undefined);
+    }
+  }
+
+  const pages: MetadataRoute.Sitemap = [
+    { url: `${base}/`, lastModified: latest },
+    { url: `${base}/blog`, lastModified: latest },
+    { url: `${base}/services` },
+    { url: `${base}/market` },
+    { url: `${base}/stats` },
+    { url: `${base}/about-us` },
+    { url: `${base}/contact-us` },
   ];
 
-  const blogPosts: MetadataRoute.Sitemap = articles.map((article) => ({
-    url: `${base}/blog/${article.slug}`,
-    lastModified: article.updatedAt,
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
-  return [...staticPages, ...blogPosts];
+  for (let page = 1; page <= Math.ceil(articles.length / ARCHIVE_PAGE_SIZE); page++) {
+    // Next 16.2 inserts the URL verbatim into <loc>.
+    pages.push({ url: base + archiveHref(page).replaceAll("&", "&amp;") });
+  }
+  for (const [url, lastModified] of posts) {
+    pages.push({ url, lastModified });
+  }
+  return pages;
 }

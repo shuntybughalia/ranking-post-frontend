@@ -1,84 +1,65 @@
 import Link from "next/link";
-import PostImage from "@/app/components/blog/PostImage";
 import type { ArticleListItem } from "@/app/data/articles";
 
-const CONTRIBUTOR_LIMIT = 5;
+const contributorColors = [
+  "bg-indigo-100 text-indigo-800",
+  "bg-emerald-100 text-emerald-800",
+  "bg-amber-100 text-amber-900",
+  "bg-sky-100 text-sky-800",
+  "bg-rose-100 text-rose-800",
+];
 
-/** The newest post from each of the most recent authors. Expects newest-first posts. */
 function recentContributors(articles: ArticleListItem[]) {
   const latestByAuthor = new Map<string, ArticleListItem>();
 
   for (const article of articles) {
-    if (!latestByAuthor.has(article.author)) latestByAuthor.set(article.author, article);
-    if (latestByAuthor.size === CONTRIBUTOR_LIMIT) break;
+    const name = article.author.trim().toLowerCase();
+    if (!name || latestByAuthor.has(name)) continue;
+    latestByAuthor.set(name, article);
+    if (latestByAuthor.size === 8) break;
   }
 
   return [...latestByAuthor.values()];
 }
 
-/** Homepage call to action inviting visitors to publish, with real recent contributors. */
 export default function PublishCTA({ articles }: { articles: ArticleListItem[] }) {
   const contributors = recentContributors(articles);
 
   return (
-    <section
-      aria-labelledby="publish-cta-heading"
-      className="bg-linear-to-b from-[#f7eed9] to-background px-6 py-14 text-center md:py-20"
-    >
-      <div className="mx-auto max-w-5xl">
-        <span className="inline-block rounded-full bg-gold/20 px-5 py-2 text-xs font-semibold uppercase tracking-wide text-gold-dark sm:text-sm">
-          Guest Posting Platform
-        </span>
-
-        <h2
-          id="publish-cta-heading"
-          className="publish-text-drop mt-5 text-3xl font-bold leading-tight text-navy sm:text-4xl md:text-5xl lg:text-6xl"
-        >
-          Post Your Article on{" "}
-          <span className="bg-linear-to-r from-gold-dark to-[#b8860b] bg-clip-text text-transparent">
-            RANKINGPOST
-          </span>
-        </h2>
-
-        <p className="publish-text-drop mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#30384e] md:text-lg">
-          Reach new readers with SEO-friendly articles. Writers, businesses and
-          agencies use RANKINGPOST to share their expertise on the topics they
-          know best.
-        </p>
-
-        <Link
-          href="/submit"
-          className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-gold bg-white px-8 py-3.5 font-semibold text-navy shadow-md transition-[background-color,box-shadow] hover:bg-gold hover:shadow-lg"
-        >
-          Publish Your Content
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
-          </svg>
-        </Link>
-
-        {contributors.length > 0 && (
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 border-t border-gold/30 pt-8 sm:flex-row sm:gap-6">
-            <ul className="flex -space-x-2">
-              {contributors.map((article) => (
-                <li key={article.id}>
-                  <Link
-                    href={`/blog/${article.slug}`}
-                    aria-label={`${article.author}: ${article.title}`}
-                    title={article.author}
-                    className="relative block h-14 w-14 overflow-hidden rounded-full border-[3px] border-white bg-cream shadow-sm transition-transform hover:z-10 hover:scale-110"
-                  >
-                    <PostImage src={article.image} alt="" sizes="56px" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="sm:text-left">
-              <h3 className="text-lg font-bold text-navy">Meet Our Contributors</h3>
-              <p className="text-sm text-muted">Tap a photo to read their latest post.</p>
-            </div>
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-8">
+      {contributors.length > 0 && (
+        <section aria-labelledby="contributors-heading" className="py-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="contributors-heading" className="flex items-center gap-2 text-sm font-bold tracking-wide text-slate-900 uppercase">
+              <span className="size-2 rounded-full bg-indigo-600" aria-hidden="true" />
+              Meet Our Contributors
+            </h2>
+            <Link href="/contact-us" className="text-xs font-semibold text-indigo-700 hover:underline">Contact Admin to Publish <span aria-hidden="true">→</span></Link>
           </div>
-        )}
-      </div>
-    </section>
+          <ul className="flex gap-2 overflow-x-auto pb-2">
+            {contributors.map((article, index) => (
+              <li key={article.id} className="shrink-0">
+                <Link href={`/blog/${article.slug}`} title={article.title} className="flex max-w-48 items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pr-3 pl-1.5 hover:border-indigo-400">
+                  <span aria-hidden="true" className={`grid size-8 shrink-0 place-items-center rounded-full text-[11px] font-bold ${contributorColors[index % contributorColors.length]}`}>
+                    {article.author.trim().split(/\s+/).slice(0, 2).map((word) => Array.from(word)[0]).join("").toUpperCase()}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-slate-900">{article.author}</span>
+                    <span className="block truncate text-[11px] text-slate-600">{article.category}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="mt-3 flex flex-col items-start justify-between gap-4 rounded-2xl bg-linear-to-r from-indigo-950 via-[#252060] to-[#183b53] p-5 text-white sm:flex-row sm:items-center sm:p-6">
+        <div>
+          <h2 className="text-lg font-bold">RANKINGPOST Free SEO Tools</h2>
+          <p className="mt-1 text-sm leading-relaxed text-indigo-100">Create editable guest post drafts with SEO metadata and FAQs.</p>
+        </div>
+        <Link href="/guest-post-generator" className="shrink-0 rounded-xl bg-indigo-500 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-600">Launch SEO Tools <span aria-hidden="true">→</span></Link>
+      </section>
+    </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import { apiFetch, getErrorMessage } from "@/lib/api-client";
@@ -102,12 +101,6 @@ function LoginForm() {
 
        
 
-        <p className="mt-6 text-center text-sm text-muted">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="font-medium text-navy hover:underline">
-            Register
-          </Link>
-        </p>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ export default function BlogPostJsonLd({ article }: BlogPostJsonLdProps) {
     author: {
       "@type": "Person",
       name: article.author,
+      description: article.authorBio,
     },
     publisher: {
       "@type": "Organization",

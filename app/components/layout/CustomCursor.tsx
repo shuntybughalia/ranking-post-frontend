@@ -11,7 +11,7 @@ const TEXT_FIELD =
 const RING_EASE = 0.2;
 
 /**
- * Gold dot on the pointer plus a glowing ring that trails it and grows over
+ * Indigo dot on the pointer plus a glowing ring that trails it and grows over
  * clickable things. Only on mouse/trackpad devices without reduced motion;
  * everyone else keeps the CSS brand cursor.
  */

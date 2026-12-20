@@ -28,7 +28,7 @@ export default function NewsletterCTA() {
   }
 
   return (
-    <section className="relative mt-12 overflow-hidden rounded-2xl bg-navy px-8 py-10 md:px-12 md:py-14">
+    <section className="relative mt-12 overflow-hidden rounded-2xl bg-linear-to-br from-indigo-950 to-[#17414b] px-5 py-10 sm:px-8 md:px-12 md:py-14">
       <div className="relative z-10 max-w-lg">
         <h2 className="text-2xl font-bold text-white md:text-3xl">
           Master the Search Results
@@ -48,12 +48,13 @@ export default function NewsletterCTA() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your business email"
-            className="flex-1 rounded-lg border-0 bg-white px-4 py-3 text-sm text-foreground outline-none placeholder:text-slate-400 focus:ring-2 focus:ring-accent/50"
+            aria-label="Email address"
+            className="min-w-0 flex-1 rounded-lg border-0 bg-white px-4 py-3 text-sm text-foreground outline-none placeholder:text-slate-500 focus:ring-2 focus:ring-indigo-400"
           />
           <button
             type="submit"
             disabled={loading}
-            className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
             {loading ? "Subscribing..." : "Subscribe Now"}
           </button>
@@ -61,15 +62,12 @@ export default function NewsletterCTA() {
 
         {message && (
           <p
-            className={`mt-4 text-sm ${error ? "text-red-300" : "text-gold-dark"}`}
+            role="status"
+            className={`mt-4 text-sm ${error ? "text-red-300" : "text-emerald-200"}`}
           >
             {message}
           </p>
         )}
-
-        <p className="mt-4 text-xs italic text-slate-400">
-          Join 15,000+ SEO professionals already on the list.
-        </p>
       </div>
 
       <div className="pointer-events-none absolute right-8 top-1/2 hidden -translate-y-1/2 md:block">

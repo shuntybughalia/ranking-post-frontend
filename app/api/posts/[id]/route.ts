@@ -80,11 +80,9 @@ async function handlePATCH(request: Request, context: RouteContext) {
       }
     }
 
-    const status = body.status
-      ? validatePostStatus(body.status) ?? existing.status
-      : existing.status;
-    if (!isAdmin && status === "rejected" && existing.status !== "rejected") {
-      return NextResponse.json({ error: "Invalid submission status." }, { status: 400 });
+    const status = validatePostStatus(body.status) ?? undefined;
+    if (!isAdmin && status !== undefined) {
+      return NextResponse.json({ error: "Contact the admin to change your post’s publishing status." }, { status: 403 });
     }
 
     const article = await updateArticle(id, {
@@ -98,10 +96,11 @@ async function handlePATCH(request: Request, context: RouteContext) {
       metaTitle: body.metaTitle,
       metaDescription: body.metaDescription,
       faqs: body.faqs !== undefined ? parseFaqsInput(body.faqs) : undefined,
+      authorBio: body.authorBio,
       status,
-      publishedAt: body.publishedAt,
+      publishedAt: isAdmin ? body.publishedAt : undefined,
       featured: isAdmin ? body.featured : undefined,
-    }, !isAdmin);
+    }, { authorSubmission: true, enforceMonthlyLimit: !isAdmin });
 
     if (!article) {
       return NextResponse.json({ error: "Post not found." }, { status: 404 });

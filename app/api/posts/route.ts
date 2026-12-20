@@ -54,6 +54,7 @@ async function handlePOST(request: Request) {
       metaTitle,
       metaDescription,
       faqs,
+      authorBio,
       status,
       publishedAt,
       featured,
@@ -85,8 +86,8 @@ async function handlePOST(request: Request) {
 
     const parsedStatus = validatePostStatus(status) ?? "draft";
     const isAdmin = canAccessAdmin(session.role);
-    if (!isAdmin && parsedStatus === "rejected") {
-      return NextResponse.json({ error: "Invalid submission status." }, { status: 400 });
+    if (!isAdmin && parsedStatus !== "draft") {
+      return NextResponse.json({ error: "Contact the admin to publish your post." }, { status: 403 });
     }
 
     const article = await createArticle({
@@ -102,10 +103,11 @@ async function handlePOST(request: Request) {
       faqs: parseFaqsInput(faqs),
       author: session.name,
       authorId: session.id,
+      authorBio,
       status: parsedStatus,
       publishedAt: publishedAt ?? null,
       featured: isAdmin ? Boolean(featured) : false,
-    }, !isAdmin);
+    }, { authorSubmission: true, enforceMonthlyLimit: !isAdmin });
 
     revalidatePostPaths(article);
 

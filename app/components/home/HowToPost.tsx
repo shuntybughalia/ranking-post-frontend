@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import TimelineProgress from "./TimelineProgress";
 
 interface Step {
   title: string;
@@ -24,9 +23,9 @@ const iconProps = {
 // Matches how posting works on the site (see PostForm and lib/internal-links).
 const steps: Step[] = [
   {
-    title: "Create Your Free Account",
-    text: "Sign up in a few moments. All you need is your name, email and a password.",
-    tags: ["Free", "Quick Sign-Up"],
+    title: "Contact the Admin",
+    text: "Contact the RankingPost team to discuss your guest post.",
+    tags: ["Guest Posting"],
     icon: (
       <svg {...iconProps}>
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -69,9 +68,9 @@ const steps: Step[] = [
     ),
   },
   {
-    title: "Publish Your Post",
-    text: "Hit publish and your article goes live straight away, with structured data and a place in our sitemap.",
-    tags: ["Instant", "Sitemap", "Schema"],
+    title: "Send Your Draft for Review",
+    text: "Share your draft with the admin for review and publishing.",
+    tags: ["Sitemap", "Schema"],
     icon: (
       <svg {...iconProps}>
         <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
@@ -93,103 +92,35 @@ const steps: Step[] = [
   },
 ];
 
-function StepCard({ step, index, alignRight }: { step: Step; index: number; alignRight: boolean }) {
-  return (
-    <div
-      className={`timeline-card rounded-2xl border border-white/10 bg-white/[0.04] p-6 shadow-lg shadow-black/20 backdrop-blur-sm transition-[border-color,transform] duration-300 hover:-translate-y-1 hover:border-gold/50 ${
-        alignRight ? "md:text-right" : ""
-      }`}
-    >
-      <p className="bg-linear-to-r from-gold-light to-gold bg-clip-text text-3xl font-bold text-transparent">
-        Step {String(index + 1).padStart(2, "0")}
-      </p>
-      <h3 className="mt-2 text-lg font-bold text-white">{step.title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300">{step.text}</p>
-      <ul className={`mt-4 flex flex-wrap gap-2 ${alignRight ? "md:justify-end" : ""}`}>
-        {step.tags.map((tag) => (
-          <li
-            key={tag}
-            className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-slate-200"
-          >
-            {tag}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Dark timeline explaining how to publish a guest post, alternating left and right. */
 export default function HowToPost() {
   return (
-    <section aria-labelledby="how-to-post-heading" className="timeline-bg mt-12 px-6 py-16 md:py-20">
-      <div className="mx-auto max-w-5xl">
-        <div className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-slate-200 sm:text-sm">
-            <svg {...iconProps} width={16} height={16}>
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg>
-            How It Works
-          </span>
-          <h2
-            id="how-to-post-heading"
-            className="mt-5 bg-linear-to-r from-gold-light via-gold to-gold-light bg-clip-text text-3xl font-bold text-transparent sm:text-4xl md:text-5xl"
-          >
-            How to Post on RANKINGPOST
-          </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-slate-300 md:text-lg">
-            From a free account to a live, search-friendly article in six simple steps.
-          </p>
-        </div>
+    <section aria-labelledby="how-to-post-heading" className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-8 sm:py-14">
+      <div className="rounded-3xl bg-[#131b35] px-4 py-8 text-white sm:px-8 sm:py-10">
+        <h2 id="how-to-post-heading" className="text-2xl font-bold tracking-tight sm:text-3xl">How to Post on RANKINGPOST</h2>
+        <p className="mt-2 text-sm text-slate-300">From a free account to a live, search-friendly article in six steps.</p>
 
-        <ol className="relative mt-14">
-          {/* Down the left on phones, through the centre from tablets up; fills as you scroll. */}
-          <TimelineProgress />
-
-          {steps.map((step, index) => {
-            const cardOnLeft = index % 2 === 0;
-            return (
-              <li
-                key={step.title}
-                data-step
-                className="timeline-step relative grid grid-cols-[3rem_1fr] gap-x-5 pb-10 last:pb-0 md:grid-cols-[1fr_4rem_1fr] md:gap-x-8 md:pb-0 md:[&:not(:first-child)]:-mt-8"
-              >
-                <div className={`hidden md:block ${cardOnLeft ? "" : "md:invisible"}`}>
-                  {cardOnLeft && <StepCard step={step} index={index} alignRight />}
-                </div>
-
-                <div className="relative z-10 flex justify-center md:items-center">
-                  <span
-                    data-step-icon
-                    className="timeline-icon mt-6 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-ink md:mt-0"
-                  >
-                    {step.icon}
-                  </span>
-                </div>
-
-                <div className="md:hidden">
-                  <StepCard step={step} index={index} alignRight={false} />
-                </div>
-                <div className={`hidden md:block ${cardOnLeft ? "md:invisible" : ""}`}>
-                  {!cardOnLeft && <StepCard step={step} index={index} alignRight={false} />}
-                </div>
-              </li>
-            );
-          })}
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {steps.map((step, index) => (
+            <li key={step.title} className="rounded-xl border border-white/15 bg-white/5 p-4">
+              <div className="flex items-center justify-between gap-2 text-indigo-200">
+                <span className="grid size-9 place-items-center rounded-lg bg-indigo-400/15">{step.icon}</span>
+                <span className="text-xs font-semibold">Step {index + 1}</span>
+              </div>
+              <h3 className="mt-3 font-bold">{step.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-300">{step.text}</p>
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {step.tags.map((tag) => (
+                  <li key={tag} className="rounded-full bg-white/10 px-2 py-1 text-[11px] text-indigo-100">{tag}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ol>
 
-        <div className="mt-14 text-center">
-          <Link
-            href="/submit"
-            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-gold to-gold-light px-8 py-3.5 font-semibold text-ink shadow-[0_0_20px_rgb(214_165_49/0.35)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_0_28px_rgb(214_165_49/0.55)]"
-          >
-            Start Writing Now
-            <svg {...iconProps} width={18} height={18} strokeWidth={2.5}>
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-        </div>
+        <Link href="/contact-us" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-500">
+          Contact Admin to Publish
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   );

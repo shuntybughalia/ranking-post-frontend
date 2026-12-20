@@ -1,0 +1,20 @@
+.hero {
+  background:
+    radial-gradient(circle, rgb(179 192 255 / 15%) 1px, transparent 1.5px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 0% 0%, #262050 0%, transparent 58%),
+    radial-gradient(ellipse at 92% 8%, #123b3d 0%, transparent 55%),
+    radial-gradient(ellipse at 64% 105%, #242347 0%, transparent 48%),
+    #101629;
+}
+
+.highlight {
+  color: #a5b4fc;
+}
+
+@supports (background-clip: text) {
+  .highlight {
+    background: linear-gradient(100deg, #a5b4fc, #62e7c5);
+    background-clip: text;
+    color: transparent;
+  }
+}

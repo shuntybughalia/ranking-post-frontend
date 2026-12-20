@@ -153,6 +153,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
           <FaqAccordion faqs={article.faqs} />
 
+          {article.authorBio && (
+            <section aria-labelledby="author-bio-heading" className="mt-8 rounded-2xl border border-border bg-cream p-5 sm:p-6">
+              <h2 id="author-bio-heading" className="text-lg font-bold text-ink">About the Author</h2>
+              <p className="mt-2 text-sm font-semibold text-brand-strong">{article.author}</p>
+              <p className="mt-2 text-sm leading-relaxed whitespace-pre-line wrap-break-word text-slate-700">{article.authorBio}</p>
+            </section>
+          )}
+
           <div className="mt-10 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
             {article.tags.length > 0 ? (
               <div className="flex flex-wrap gap-2">

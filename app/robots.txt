@@ -5,10 +5,6 @@ Allow: /
 Allow: /blog/
 Allow: /services
 
-# Block About Us and Contact Us pages
-Disallow: /about-us
-Disallow: /contact-us
-
 # Block private and administrative areas
 Disallow: /admin/
 Disallow: /dashboard/

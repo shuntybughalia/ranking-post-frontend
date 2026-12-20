@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { siteContainer } from "@/app/components/layout/siteContainer";
 import { pageMetadata } from "@/lib/seo";
+import { CONTACT_EMAIL } from "@/lib/site-url";
 import ContactForm from "./ContactForm";
-
-const CONTACT_EMAIL = "monietcriss@gmail.com";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact Us | RANKINGPOST",

@@ -2,18 +2,17 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { contentToEditorHtml, stripHtml } from "@/lib/content";
 import { isValidSlug, slugify } from "@/lib/slug";
 import type { Article, BlogCategory, FaqItem, PostStatus } from "@/lib/types";
 import RichTextEditor from "@/app/admin/components/RichTextEditor";
 import { apiFetch, getErrorMessage } from "@/lib/api-client";
 import { INTERNAL_LINK_REQUIRED, hasInternalLink } from "@/lib/internal-links";
-import { EXTRA_POST_PRICE } from "@/lib/post-pricing";
+import { isSiteImagePath, MAX_AUTHOR_BIO_LENGTH, requiresAuthorBio, validateAuthorBio } from "@/lib/post-validation";
 import { showToast } from "@/lib/toast";
 import FaqEditor from "./FaqEditor";
 import ImageUploadButton from "./ImageUploadButton";
-import PublishThankYou from "./PublishThankYou";
 
 const AUTOSAVE_KEY_PREFIX = "rankingpost-draft-";
 
@@ -27,8 +26,7 @@ interface PostFormProps {
 function validateClientImage(image: string): string | null {
   if (!image.trim()) return "Featured image is required.";
 
-  // Older posts keep images stored by the site itself (MongoDB or local uploads).
-  if (/^\/(api\/images|uploads)\/[\w.-]+$/.test(image)) return null;
+  if (isSiteImagePath(image)) return null;
 
   try {
     const url = new URL(image);
@@ -51,7 +49,6 @@ export default function PostForm({
   const router = useRouter();
   const autosaveTimer = useRef<number | null>(null);
   const submittingRef = useRef(false);
-  const [publishedPost, setPublishedPost] = useState<{ title: string; slug: string } | null>(null);
 
   const [categories, setCategories] = useState<BlogCategory[]>([]);
   const [loading, setLoading] = useState(false);
@@ -61,6 +58,7 @@ export default function PostForm({
   const [slug, setSlug] = useState(article?.slug ?? "");
   const [slugEdited, setSlugEdited] = useState(Boolean(article?.slug));
   const [excerpt, setExcerpt] = useState(article?.excerpt ?? "");
+  const [authorBio, setAuthorBio] = useState(article?.authorBio ?? "");
   const [categoryId, setCategoryId] = useState(article?.categoryId ?? "");
   const [image, setImage] = useState(article?.image ?? "");
   const [tags, setTags] = useState(article?.tags.join(", ") ?? "");
@@ -70,15 +68,12 @@ export default function PostForm({
   );
   const [faqs, setFaqs] = useState<FaqItem[]>(article?.faqs ?? []);
   const [imagePreviewFailed, setImagePreviewFailed] = useState(false);
-  const [publishedAt, setPublishedAt] = useState(
-    article?.publishedAt?.slice(0, 16) ??
-      new Date().toISOString().slice(0, 16),
-  );
   const [content, setContent] = useState(() =>
     contentToEditorHtml(article?.content ?? []),
   );
 
   const autosaveKey = `${AUTOSAVE_KEY_PREFIX}${mode}-${article?.id ?? "new"}`;
+  const bioRequired = requiresAuthorBio(article?.status ?? "draft", article);
 
   // Load categories once; default to the first one when nothing is selected yet.
   useEffect(() => {
@@ -104,13 +99,13 @@ export default function PostForm({
       setSlug(draft.slug ?? "");
       setSlugEdited(Boolean(draft.slugEdited));
       setExcerpt(draft.excerpt ?? "");
+      setAuthorBio(typeof draft.authorBio === "string" ? draft.authorBio : "");
       setCategoryId(draft.categoryId ?? "");
       setImage(draft.image ?? "");
       setTags(draft.tags ?? "");
       setMetaTitle(draft.metaTitle ?? "");
       setMetaDescription(draft.metaDescription ?? "");
       setFaqs(Array.isArray(draft.faqs) ? draft.faqs : []);
-      setPublishedAt(draft.publishedAt ?? new Date().toISOString().slice(0, 16));
       setContent(draft.content ?? "");
     } catch {
       localStorage.removeItem(autosaveKey);
@@ -123,13 +118,13 @@ export default function PostForm({
       slug,
       slugEdited,
       excerpt,
+      authorBio,
       categoryId,
       image,
       tags,
       metaTitle,
       metaDescription,
       faqs,
-      publishedAt,
       content,
     }),
     [
@@ -137,13 +132,13 @@ export default function PostForm({
       slug,
       slugEdited,
       excerpt,
+      authorBio,
       categoryId,
       image,
       tags,
       metaTitle,
       metaDescription,
       faqs,
-      publishedAt,
       content,
     ],
   );
@@ -200,6 +195,12 @@ export default function PostForm({
       return;
     }
 
+    const bioError = validateAuthorBio(authorBio, requiresAuthorBio(nextStatus, article));
+    if (bioError) {
+      setError(bioError);
+      return;
+    }
+
     const imageError = validateClientImage(image);
     if (imageError) {
       setError(imageError);
@@ -218,6 +219,7 @@ export default function PostForm({
       title,
       slug,
       excerpt,
+      authorBio,
       content,
       categoryId,
       image,
@@ -225,9 +227,7 @@ export default function PostForm({
       metaTitle: metaTitle || title,
       metaDescription: metaDescription || excerpt,
       faqs,
-      status: nextStatus,
-      publishedAt:
-        nextStatus === "published" ? new Date(publishedAt).toISOString() : null,
+      status: mode === "create" ? "draft" : undefined,
     };
 
     try {
@@ -235,7 +235,7 @@ export default function PostForm({
         mode === "create" ? "/api/posts" : `/api/posts/${article!.id}`;
       const method = mode === "create" ? "POST" : "PATCH";
 
-      const { article: saved } = await apiFetch<{ article: Article }>(url, {
+      await apiFetch(url, {
         method,
         json: payload,
       });
@@ -246,19 +246,7 @@ export default function PostForm({
         localStorage.removeItem(autosaveKey);
       }
 
-      if (saved.status === "published" && article?.status !== "published") {
-        setPublishedPost({ title: saved.title, slug: saved.slug });
-        return;
-      }
-
-      showToast(
-        saved.status === "draft"
-          ? "Draft saved successfully."
-          : saved.manualPayment && !saved.manualPayment.confirmedAt
-            ? `Post saved for review. Contact the site team to arrange the ${EXTRA_POST_PRICE} payment.`
-            : saved.status === "pending" ? "Post submitted for review." : "Post published successfully.",
-        "success",
-      );
+      showToast(mode === "create" ? "Draft saved successfully." : "Changes saved.", "success");
       // Stay locked while navigating away so the saved post can't be sent again.
       router.push(redirectTo);
     } catch (error) {
@@ -271,23 +259,13 @@ export default function PostForm({
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    void submitPost("published");
+    void submitPost(article?.status ?? "draft");
   }
-
-  const leaveAfterPublish = useCallback(() => router.push(redirectTo), [router, redirectTo]);
 
   return (
     <>
-      {publishedPost && (
-        <PublishThankYou
-          title={publishedPost.title}
-          slug={publishedPost.slug}
-          onClose={leaveAfterPublish}
-        />
-      )}
-
       {error && (
-        <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
           {error}
         </p>
       )}
@@ -373,7 +351,7 @@ export default function PostForm({
                   <div className="flex flex-wrap gap-3">
                     <input
                       id="image"
-                      type="url"
+                      type={isSiteImagePath(image) ? "text" : "url"}
                       inputMode="url"
                       value={image.startsWith("data:") ? "" : image}
                       onChange={(e) => handleImageChange(e.target.value)}
@@ -432,6 +410,27 @@ export default function PostForm({
                     value={authorName}
                     readOnly
                     className="w-full rounded-lg border border-border bg-slate-50 px-4 py-2.5 text-sm text-muted"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="author-bio" className="mb-1.5 block text-sm font-medium text-navy">
+                    Author Bio {bioRequired && "*"}
+                  </label>
+                  <p id="author-bio-help" className="mb-2 text-xs leading-relaxed text-muted">
+                    Explain what qualifies you to write about this topic. If you used a product,
+                    service or method, say what you tried and what you observed. This appears on
+                    your published post. {bioRequired && "Required to publish. "}Use up to {MAX_AUTHOR_BIO_LENGTH} characters.
+                  </p>
+                  <textarea
+                    id="author-bio"
+                    name="authorBio"
+                    aria-describedby="author-bio-help"
+                    value={authorBio}
+                    onChange={(event) => setAuthorBio(event.target.value)}
+                    required={bioRequired}
+                    maxLength={MAX_AUTHOR_BIO_LENGTH}
+                    rows={5}
+                    className="w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
                   />
                 </div>
               </div>
@@ -499,18 +498,7 @@ export default function PostForm({
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="publishedAt" className="mb-1.5 block text-sm font-medium text-slate-100">
-                    Publish Date
-                  </label>
-                  <input
-                    id="publishedAt"
-                    type="datetime-local"
-                    value={publishedAt}
-                    onChange={(e) => setPublishedAt(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-white text-ink px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
-                  />
-                </div>
+
               </div>
             </section>
           </aside>
@@ -518,20 +506,18 @@ export default function PostForm({
 
         <div className="flex flex-wrap gap-3 pt-2">
           <button
-            type="button"
-            disabled={loading}
-            onClick={() => void submitPost("draft")}
-            className="rounded-lg border border-border px-6 py-3 text-sm font-semibold text-navy hover:bg-slate-50 disabled:opacity-60"
-          >
-            {loading ? "Saving..." : "Save Draft"}
-          </button>
-          <button
             type="submit"
             disabled={loading}
+            className="rounded-lg border border-border px-6 py-3 text-sm font-semibold text-navy hover:bg-slate-50 disabled:opacity-60"
+          >
+            {loading ? "Saving..." : mode === "edit" ? "Save changes" : "Save Draft"}
+          </button>
+          <Link
+            href="/contact-us"
             className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-ink hover:opacity-90 disabled:opacity-60"
           >
-            {loading ? "Publishing..." : "Publish Post"}
-          </button>
+            Contact admin to publish
+          </Link>
           <Link
             href={redirectTo}
             className="rounded-lg border border-border px-6 py-3 text-sm font-medium text-muted hover:bg-slate-50"

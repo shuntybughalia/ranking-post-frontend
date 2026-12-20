@@ -11,6 +11,7 @@ import BrandLogo from "@/app/components/layout/BrandLogo";
 import NotificationsMenu from "@/app/components/layout/NotificationsMenu";
 import UserMenu from "@/app/components/layout/UserMenu";
 import { siteContainer } from "@/app/components/layout/siteContainer";
+import styles from "./Header.module.css";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -61,25 +62,29 @@ export default function Header() {
   // The admin area has its own layout and navigation.
   if (pathname.startsWith("/admin")) return null;
 
-  const writeHref = user ? "/submit" : "/login?redirect=/submit";
+  const writeHref = user ? "/submit" : "/contact-us";
+  const isHome = pathname === "/";
+  const links = isHome
+    ? [...navLinks.slice(0, 2), { label: "SEO Tools", href: "/guest-post-generator" }, ...navLinks.slice(2)]
+    : navLinks;
 
   function isActive(href: string) {
     return href === "/" ? pathname === "/" : pathname.startsWith(href);
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b-[0.8px] border-[#d5d5d5] bg-white text-[14px] leading-[21px] text-[#333]">
+    <header className={`sticky top-0 z-50 text-[14px] leading-[21px] text-slate-800 ${styles.glass}`}>
       <div className={`${siteContainer} flex min-h-[64px] flex-wrap items-center justify-between gap-x-2 sm:gap-x-4`}>
         <BrandLogo className="py-2" />
 
         <nav className="hidden flex-1 items-center justify-end min-[62rem]:flex">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className={`px-[18px] py-[23px] text-[16px] font-semibold transition-colors hover:text-gold-dark ${
-                isActive(link.href) ? "text-gold-dark" : "text-[#30384e]"
-              }`}
+              className={isHome
+                ? `rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-indigo-50 hover:text-indigo-700 ${isActive(link.href) ? "bg-indigo-50 text-indigo-700" : "text-slate-700"}`
+                : `px-[18px] py-[23px] text-[16px] font-semibold transition-colors hover:text-gold-dark ${isActive(link.href) ? "text-gold-dark" : "text-[#30384e]"}`}
             >
               {link.label}
             </Link>
@@ -90,7 +95,7 @@ export default function Header() {
           type="button"
           popoverTarget="header-blog-search"
           aria-label="Open blog search"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border text-gold-dark hover:bg-cream focus-visible:outline-2 focus-visible:outline-gold-dark"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/70 bg-white/65 text-brand-strong hover:bg-white focus-visible:outline-2 focus-visible:outline-brand-strong"
         >
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="6" />
@@ -133,11 +138,9 @@ export default function Header() {
         <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
           <Link
             href={writeHref}
-            className={`rounded-full px-2 py-1.5 text-[15px] font-medium transition-colors hover:text-gold-dark sm:px-3 ${
-              pathname.startsWith("/submit") ? "text-gold-dark" : "text-[#30384e]"
-            }`}
+            className="rounded-xl bg-brand-strong px-2.5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-800 sm:px-4"
           >
-            Write
+            {user ? "Write" : "Publish inquiry"}
           </Link>
           <NotificationsMenu user={authLoading ? null : user} />
           <UserMenu user={user} loading={authLoading} onLogout={handleLogout} />
@@ -168,7 +171,7 @@ export default function Header() {
       {mobileOpen && (
         <nav className="border-t-[0.8px] border-[#d5d5d5] bg-white min-[62rem]:hidden">
           <div className={`${siteContainer} flex flex-col py-2`}>
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}

@@ -6,8 +6,7 @@ import ReviewsSection from "@/app/components/ui/ReviewsSection";
 import { seoServiceReviews } from "@/app/data/reviews";
 import { servicePackages, type ServicePackage } from "@/app/data/services";
 import { pageMetadata } from "@/lib/seo";
-
-const CONTACT_EMAIL = "monietcriss@gmail.com";
+import { CONTACT_EMAIL } from "@/lib/site-url";
 
 const lowestPrice = Math.min(...servicePackages.map((pkg) => pkg.price));
 

@@ -9,12 +9,12 @@ interface BlogSectionProps {
 
 export default function BlogSection({ latest, page, totalPages }: BlogSectionProps) {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-8 sm:py-14">
       {latest.length === 0 ? (
         <p className="py-16 text-center text-muted">No articles published yet.</p>
       ) : (
         <LatestArticles articles={latest} page={page} totalPages={totalPages} />
       )}
-    </main>
+    </div>
   );
 }

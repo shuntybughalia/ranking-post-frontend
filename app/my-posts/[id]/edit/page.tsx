@@ -36,7 +36,7 @@ export default async function EditMyPostPage({ params }: EditPostPageProps) {
         <PostForm
           mode="edit"
           article={article}
-          authorName={session.name}
+          authorName={article.author}
         />
       </div>
     </>

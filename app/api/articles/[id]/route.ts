@@ -18,7 +18,9 @@ async function handleGET(_request: Request, context: RouteContext) {
     return NextResponse.json({ error: "Article not found." }, { status: 404 });
   }
 
-  return NextResponse.json({ article });
+  return NextResponse.json({
+    article: article.status === "published" ? article : { ...article, authorBio: undefined },
+  });
 }
 
 async function handlePATCH(request: Request, context: RouteContext) {
@@ -37,7 +39,7 @@ async function handlePATCH(request: Request, context: RouteContext) {
 
   try {
     const body = await request.json();
-    const { title, excerpt, content, category, categoryId, image, featured, faqs } =
+    const { title, excerpt, content, category, categoryId, image, featured, faqs, authorBio } =
       body;
 
     let resolvedCategoryId = categoryId;
@@ -67,6 +69,7 @@ async function handlePATCH(request: Request, context: RouteContext) {
       categoryId: resolvedCategoryId,
       image,
       faqs: faqs !== undefined ? parseFaqsInput(faqs) : undefined,
+      authorBio,
       featured: featured !== undefined ? Boolean(featured) : undefined,
     });
 

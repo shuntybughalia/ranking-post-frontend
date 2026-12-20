@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 const offerings = [
   {
     title: "Guest Posting",
-    text: "Create a free account and publish your articles in the niche that fits, from business and technology to finance, health and travel.",
+    text: "Contact our team to publish articles in the niche that fits, from business and technology to finance, health and travel.",
     href: "/submit",
     linkLabel: "Submit a post",
   },
@@ -34,8 +34,8 @@ const offerings = [
 
 const steps = [
   {
-    title: "Create your account",
-    text: "Sign up for free in a few moments.",
+    title: "Contact the admin",
+    text: "Get in touch with the RankingPost team to discuss your guest post.",
   },
   {
     title: "Write your post",
@@ -47,7 +47,7 @@ const steps = [
   },
   {
     title: "Publish and track",
-    text: "Your post goes live and joins our sitemap. Follow its views from My Posts.",
+    text: "The admin reviews and publishes your post. Follow its views from My Posts.",
   },
 ];
 
@@ -167,16 +167,10 @@ export default function AboutUsPage() {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link
-              href="/submit"
+              href="/contact-us"
               className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-ink transition-opacity hover:opacity-90"
             >
-              Submit a guest post
-            </Link>
-            <Link
-              href="/contact-us"
-              className="rounded-lg border border-white/30 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-gold hover:text-gold"
-            >
-              Contact us
+              Contact admin to publish
             </Link>
           </div>
         </section>

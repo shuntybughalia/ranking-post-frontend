@@ -6,6 +6,7 @@ import { FormEvent, useRef, useState } from "react";
 import { apiFetch, getErrorMessage } from "@/lib/api-client";
 import { INTERNAL_LINK_REQUIRED, hasInternalLink } from "@/lib/internal-links";
 import { contentToEditorHtml, stripHtml } from "@/lib/content";
+import { isSiteImagePath, MAX_AUTHOR_BIO_LENGTH } from "@/lib/post-validation";
 import { showToast } from "@/lib/toast";
 import { articleCategories } from "@/lib/types";
 import type { Article, FaqItem } from "@/lib/types";
@@ -52,6 +53,7 @@ export default function ArticleForm({ mode, article }: ArticleFormProps) {
     const payload = {
       title: form.get("title"),
       excerpt: form.get("excerpt"),
+      authorBio: form.get("authorBio"),
       content,
       category: form.get("category"),
       image,
@@ -118,6 +120,24 @@ export default function ArticleForm({ mode, article }: ArticleFormProps) {
         </div>
 
         <div>
+          <label htmlFor="author-bio" className="mb-1.5 block text-sm font-medium text-navy">
+            Author Bio
+          </label>
+          <p id="author-bio-help" className="mb-2 text-xs text-muted">
+            The author’s relevant expertise or firsthand experience. This appears on the published article.
+          </p>
+          <textarea
+            id="author-bio"
+            name="authorBio"
+            aria-describedby="author-bio-help"
+            rows={3}
+            maxLength={MAX_AUTHOR_BIO_LENGTH}
+            defaultValue={article?.authorBio}
+            className="w-full rounded-lg border border-border px-4 py-2.5 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+          />
+        </div>
+
+        <div>
           <label className="mb-1.5 block text-sm font-medium text-navy">
             Content
           </label>
@@ -167,7 +187,8 @@ export default function ArticleForm({ mode, article }: ArticleFormProps) {
               <input
                 id="image"
                 name="image"
-                type="url"
+                type={isSiteImagePath(image) ? "text" : "url"}
+                inputMode="url"
                 value={image}
                 onChange={(e) => setImage(e.target.value.trim())}
                 placeholder="https://images.unsplash.com/..."

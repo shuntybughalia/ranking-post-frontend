@@ -1,8 +1,32 @@
-import type { FaqItem, PostStatus } from "./types";
+import type { Article, FaqItem, PostStatus } from "./types";
 
 const POST_STATUSES: PostStatus[] = ["draft", "pending", "published", "rejected"];
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+export const MAX_AUTHOR_BIO_LENGTH = 500;
+
+export function requiresAuthorBio(
+  status: PostStatus,
+  existing?: Pick<Article, "status" | "authorBio">,
+): boolean {
+  return (status === "pending" || status === "published") &&
+    (existing?.status !== "published" || Boolean(existing.authorBio));
+}
+
+export function validateAuthorBio(value: unknown, required = false): string | null {
+  if (value !== undefined && typeof value !== "string") {
+    return "Author bio must be plain text.";
+  }
+
+  const bio = typeof value === "string" ? value.trim() : "";
+  if (required && !bio) {
+    return "Add an author bio that explains your expertise or firsthand experience with this topic.";
+  }
+  if (bio.length > MAX_AUTHOR_BIO_LENGTH) {
+    return `Author bio must be ${MAX_AUTHOR_BIO_LENGTH} characters or fewer.`;
+  }
+  return null;
+}
 
 export function slugify(text: string): string {
   return text
@@ -42,6 +66,11 @@ export function validatePostStatus(status: unknown): PostStatus | null {
     : null;
 }
 
+/** Images uploaded through /api/images or saved by local development. */
+export function isSiteImagePath(value: string): boolean {
+  return /^\/(api\/images|uploads)\/[\w.-]+$/.test(value);
+}
+
 export function validateImage(image: string): string | null {
   const trimmed = image.trim();
   if (!trimmed) {
@@ -65,8 +94,7 @@ export function validateImage(image: string): string | null {
     return null;
   }
 
-  // Images uploaded through /api/images (or local dev uploads) are site-relative.
-  if (/^\/(api\/images|uploads)\/[\w.-]+$/.test(trimmed)) return null;
+  if (isSiteImagePath(trimmed)) return null;
 
   try {
     const url = new URL(trimmed);

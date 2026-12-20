@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Phase = "idle" | "loading" | "done";
 
-/** Thin gold bar at the top that starts the moment an internal link is clicked. */
+/** Thin indigo bar that starts when an internal link is clicked. */
 export default function NavigationProgress() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -48,7 +48,7 @@ export default function NavigationProgress() {
       className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[3px]"
     >
       <div
-        className={`h-full bg-gold shadow-[0_0_8px_var(--gold)] ${
+        className={`h-full bg-brand shadow-[0_0_8px_var(--brand)] ${
           phase === "loading"
             ? "w-[85%] opacity-100 transition-[width] duration-[8000ms] ease-out"
             : phase === "done"
